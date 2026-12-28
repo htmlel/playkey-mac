@@ -28,8 +28,10 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         item.button?.image = NSImage(systemSymbolName: "playpause.fill", accessibilityDescription: "PlayKey")
         item.menu = NSMenu(); item.menu?.delegate = self
-        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(launched(_:)),
-            name: NSWorkspace.didLaunchApplicationNotification, object: nil)
+        // willLaunch closes Apple Music before it draws anything; didLaunch catches it if that came too early to work.
+        for name in [NSWorkspace.willLaunchApplicationNotification, NSWorkspace.didLaunchApplicationNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(launched(_:)), name: name, object: nil)
+        }
     }
 
     // shortcut: also closes Apple Music when you open it yourself; pick "Apple Music" in the menu to use it.
